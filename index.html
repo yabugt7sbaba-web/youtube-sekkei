@@ -162,7 +162,7 @@ textarea:focus,input:focus{outline:0;border-color:var(--navy2);box-shadow:0 0 0 
 .wait{font-size:13px;color:var(--sub);margin-top:18px}
 
 .ttl{font-size:20px;font-weight:700;line-height:1.5;color:var(--navy);margin:0 0 8px}
-.readtx{font-size:15px;line-height:1.9;margin:0}
+.readtx{font-size:15px;line-height:1.9;margin:0}.readtx span{display:block;text-wrap:balance}.readtx span+span{margin-top:.5em}
 .facts{list-style:none;margin:16px 0 0;padding:0}
 .fact{display:grid;grid-template-columns:22px 1fr;gap:12px;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer;font-size:14.5px;line-height:1.65}
 .fact .bx{width:22px;height:22px;margin-top:1px;border:1.5px solid var(--navy2);background:var(--navy2);position:relative}
@@ -406,7 +406,7 @@ body.wide header .in{max-width:960px}body.wide header .lg{margin-right:0}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.spin,.run{animation:none}}
 
-.nophrase body,.nophrase .say{word-break:keep-all;overflow-wrap:anywhere}
+.nophrase body,.nophrase .say,.nophrase .pre{word-break:keep-all;overflow-wrap:anywhere}
 .nophrase textarea,.nophrase input{word-break:normal}
 
 #paper{display:none}
@@ -655,7 +655,7 @@ function renderConfirm(all) {
   $("#confirm").innerHTML = `
     <div class="bandh"><h2>${ic("page")}<span>読み取りが終わりました</span></h2></div>
     <div class="card main-card"><div class="h2">${ic("page")}御社をこう読み取りました</div>
-      ${b.company ? `<p class="ttl">${esc(b.company)}</p>` : ""}<p class="readtx">${esc(b.read || b.business)}</p>
+      ${b.company ? `<p class="ttl">${whole(b.company)}</p>` : ""}<p class="readtx">${sent(b.read || b.business)}</p>
       ${ch ? `<div class="crow" style="margin-top:14px"><b>チャンネル</b><div>${esc(ch.name)}（登録者${esc(ch.subs)}）の動画${esc(ch.seen)}本も見ました。足りない動画は、結果の画面でお見せします。</div></div>` : ""}
       ${b.ng_channel ? `<p class="note">YouTubeチャンネルは見つけられませんでした。チャンネルの確認なしで進めます。</p>` : ""}
       ${b.hp === "ng" ? `<p class="note">ホームページは読み取れなかったので、書いていただいた内容で作ります。</p>` : ""}</div>
@@ -802,7 +802,7 @@ async function makeAll() {
 }
 function renderWork() {
   $("#work").innerHTML = `<div class="bandh"><h2>${ic("tv")}<span>つくっています</span></h2></div>
-    <div class="card main-card"><p class="ttl" style="margin-bottom:12px">${esc(S.base.company || "御社")}の設計と台本</p>
+    <div class="card main-card"><p class="ttl" style="margin-bottom:12px">${whole(S.base.company || "御社", "の")}<span class="nw">設計と台本</span></p>
       <ul class="jobs"><li id="j-market"><i></i><div>${W().same}に向けた動画を、YouTubeで調べる<small></small></div>${ic("chart")}</li>
         <li id="j-first"><i></i><div>1本目の台本を、全文で書く<small></small></div>${ic("script")}</li><li id="j-design"><i></i><div>2本目からの企画を考える<small></small></div>${ic("five")}</li></ul>
       <p class="note" id="wnote">1分ほどかかります。この画面のままお待ちください。</p></div><div id="live"></div>`;
@@ -865,7 +865,7 @@ function renderResult() {
   if (b.channel) html += add("s-now", "いまのチャンネル", sec("s-now", "いまのチャンネル", `${W().safe}ための5つの役割が、そろっているかを見ました。`, channelHtml(b.channel)));
   html += add("s-first", "1本目の企画", sec("s-first", "1本目の企画", "", S.first ? firstHtml() : again("first")));
   html += add("s-plans", `最初の${ps.length}本`, sec("s-plans", `最初の${ps.length}本の企画`, `${ps.length > 5 ? "" : "最初の1ヶ月で行う企画です。"}上から順に投稿していくことをおすすめします。押すと、中身が開きます。`, d ? plansHtml(ps) : again("design")));
-  if (!m.failed && m.compared) html += add("s-hits", "再生されている動画", sec("s-hits", `${W().same}に、再生されている動画`, `「${m.seeds.slice(0, 3).map(esc).join("」「")}」などで出てきた${m.channels}チャンネルの、公開3年以内の動画${m.compared.toLocaleString("ja-JP")}本を比べました。`, `
+  if (!m.failed && m.compared) html += add("s-hits", "再生されている動画", sec("s-hits", `${W().same}に、再生されている動画`, `「${m.seeds.slice(0, 3).map(x => esc(x).replace(/\s+/g, "\u00a0")).join("」「")}」などで出てきた${m.channels}チャンネルの、公開3年以内の動画${m.compared.toLocaleString("ja-JP")}本を比べました。`, `
     <div class="card" id="hitbox">${m.hits.length ? hitsHtml(3) : `<p class="hint" style="margin:0">通常より大きく伸びた動画は、見つかりませんでした。広い言葉では比べにくい分野なので、御社がよく聞かれる質問から始めます。</p>`}</div>`));
   const kws = (m.kws || []).slice(0, 24);
   if (kws.length) html += add("s-more", "検索キーワード", sec("s-more", "検索キーワード対策", "", `<div class="card"><div class="h2">${ic("key")}検索キーワード候補</div><div class="chips">${kws.map(w => `<span class="chip">${esc(w)}</span>`).join("")}</div></div>`));
@@ -874,7 +874,7 @@ function renderResult() {
     <button class="btn ghost" id="share2" type="button">社内に共有する</button><div class="copied" id="shared2"></div>
     <button class="link" id="fixans" type="button">質問の答えを変えて、作り直す</button><button class="link" id="again" type="button">はじめからつくる</button></section>`;
   $("#result").innerHTML = `
-    <div class="rhead"><div class="cover"><div class="bg" aria-hidden="true">${ic("tv")}</div><h1>${esc(b.company || "御社")}の<span class="nw">YouTube設計</span></h1><p class="meta">${esc(S.date || new Date().toLocaleDateString("ja-JP"))}${S.mock ? "・架空の会社の見本（YouTubeの数字は本物）" : ""}</p></div>
+    <div class="rhead"><div class="cover"><div class="bg" aria-hidden="true">${ic("tv")}</div><h1>${whole(b.company || "御社", "の")}<span class="nw">YouTube設計</span></h1><p class="meta">${esc(S.date || new Date().toLocaleDateString("ja-JP"))}${S.mock ? "・架空の会社の見本（YouTubeの数字は本物）" : ""}</p></div>
       <div class="acts"><button type="button" class="btn ghost" id="share">社内に共有する</button><button type="button" class="btn ghost" id="print">印刷・PDFにする</button></div><div class="copied" id="shared"></div></div>
     <nav class="rnav" aria-label="設計の中身"><div class="rin">${nav.map(([id, n]) => `<a href="#${id}" target="_self">${n}</a>`).join("")}</div><a class="rcta" href="${CONSULT_URL}" target="_blank" rel="noopener">無料相談</a></nav>${html}`;
   bindResult(m);
@@ -1010,10 +1010,13 @@ function renderPaper() {
     ${d ? `<h3>最初の${ps.length}本の企画</h3><table><tr><th></th><th>タイトル</th><th>答えの要旨</th></tr>${ps.map((p, i) => p ? `<tr><td>${i + 1}</td><td>${plain(esc(p.title))}</td><td>${plain(esc(Array.isArray(p.gist) ? p.gist[0] : p.gist))}</td></tr>` : "").join("")}</table>` : ""}
     ${m.compared ? `<p class="ft">YouTubeの動画${m.compared.toLocaleString("ja-JP")}本を比べて作りました。通常の3倍以上再生された動画は${m.over3}本${m.hits && m.hits[0] ? `（例：${esc(m.hits[0].title)}＝通常の${esc(m.hits[0].x)}倍）` : ""}。</p>` : ""}
     ${s ? `<div class="pg2"><div class="top"><b>台本：${plain(esc(s.title))}</b></div><h3>冒頭</h3><div class="say">${mark(s.opening)}</div>${(s.parts || []).map((x, i) => `<div class="part"><h3>${i + 1}．${plain(esc(x.label))}</h3><div class="say">${mark(x.text)}</div></div>`).join("")}<h3>締め</h3><div class="say">${mark(s.ending)}</div></div>` : ""}`;
+  if (window.phrase) phrase($("#paper"));
 }
 
 const LS = "tsuzuru_yt_";
 function keepLocal() { if (S.mock || !S.rid) return; try { localStorage.setItem(LS + S.rid, JSON.stringify({scripts: S.scripts, names: S.names, fills: S.fills, saved: S.saved, ctas: S.ctas})); } catch (e) { /* 保存できない端末では、開き直すと元の台本に戻る */ } }
+const whole = (c, a) => c.length < 12 ? `<span class="nw">${esc(c)}${a || ""}</span><wbr>` : esc(c) + (a || "");
+const sent = t => String(t == null ? "" : t).replace(/。(?![」』）)])/g, "。\n").split("\n").map(x => x.trim()).filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("");
 const PLAIN = [[/お客さん/g, "お客様"], [/商いの相手/g, "取引先"], [/商い/g, "事業"], [/生業/g, "仕事"]];
 const plainly = (v, k) => typeof v === "string" ? (/^(quote|company|url)$/.test(k || "") ? v : PLAIN.reduce((s, x) => s.replace(x[0], x[1]), v)) : Array.isArray(v) ? v.map(x => plainly(x, k)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([i, x]) => [i, plainly(x, i)])) : v;
 function openData(r) {
@@ -1302,35 +1305,59 @@ async function doFill() {
 })();
 
 (() => {
-  if (!window.Intl || !Intl.Segmenter || !window.CSS || CSS.supports("word-break", "auto-phrase")) return;
-  const seg = new Intl.Segmenter("ja", {granularity: "word"}), SKIP = "script,style,textarea,input,svg,.pre,#art,#paper", INLINE = /^(MARK|SPAN|B|EM|I|A|STRONG)$/;
-  const TAIL = /^(から|まで|より|など|なら|ので|のに|けど|けれど|けれども|でも|ても|ては|では|には|とは|にも|とも|へも|だけ|ほど|くらい|ぐらい|しか|さえ|こそ|ずつ|ながら|つつ|たり|だり|たら|だら|です|でし|でした|でしょう|だっ|だった|だろう|ます|まし|ました|ませ|ません|ましょう|ない|なかっ|なく|なけれ|なり|なる|なっ|れる|られる|せる|させる|れば|たい|たく|たかっ|そう|よう|ように|ような|らしい|みたい|って|という|といった|として|とき|こと|もの|ところ|ため|うち|まま|はず|わけ|つもり|ほう|いる|いた|いて|いま|いない|いなかっ|ある|あり|あっ|あれ|ください|くださ|いただく|いただき|いただい|いただけ|いただける|もらう|もらい|もらっ|もらえ|もらえる|くれる|くれ|しまう|しまい|しまっ|おく|おき|おい|みる|みて|みた|する|した|して|しない|しなかっ|され|される|すれ|でき|できる|できた|できない|かも|しれ|しれない|かな|よね|さん|さま|たち|ごと|ごろ|ぶり|んです|んだ|のです|のは|のが|のも|のか)$/;
-  const cut = (p, w) => {
-    const a = p.slice(-1), b = w[0];
-    if (/[、。，．！？!?」』）】〉・…ー：／%％]/.test(b) || /[「『（【〈]/.test(a)) return false;
-    if (/[、。！？!?]/.test(a) || /[「『（【〈]/.test(b)) return true;
-    if (/^(お|ご|御|この|その|あの|どの)$/.test(p) && p.length < 2) return false;
-    if (!/[ぁ-ん」』）】〉]/.test(a)) return false;
-    if (/[一-龠々ァ-ヴA-Za-z0-9０-９〔]/.test(b)) return true;
-    return /^[ぁ-んー]{2,}$/.test(w) && !TAIL.test(w);
+  const K="一万三上下不両並中丸主乗了予事二人今介仕他付代以仮件任企会伝伸位低体何余作使例依価係保信修個倍候値側備像僕優元先光入全公共具内円再冒写処出分切列初判別利制刻削前割力加効動務勝化区半単印原去参反収取受口古可台右号各合同名向否含告味呼品員商問営四回因囲図固国在地均型埋基報場塾増壁士声売変外多夜大太央失契始子字存学安完定実客容寄対専小少尻尾届屋山崩工左差帯常幅幕平年広店度座延弊式引弱張強当形彦影役待後徒得心必応思性悩情想意感態成戦戻所手打扱承投折抜択押担拠拡拾持指振採探接控推描提換援摘撮支改敗教数整文料断新方既日早明映時景暗曲更書替最月有朝期木未末本札材村条来東板枚果枠査校根格案械検業概構様標横橋機欄欠次欲止正武残段毎比気水求決治法注流消混添済減渡測満準演火点無然照片版物特状狙率現理生産用田由画界略番発登白的目直相真着瞬知短確示社私秋科秒移程種稿積穴空突窓立章端競第等答策算管箱範系約納紙級素索細紹紺終組経結絞絡絵継続維総緑緒線締編縦縮績置考者聞聴背能自致良色英落葉葬藤行表裏補製複要見規視覚覧角解触言計記設許診詞試詰話認語誤説読誰調談請論識議負買費貼資質赤起超足践身較載輪込近返追送逆透途通速連週進遅運過道違選部配重野量金鈴録鎌長門閉開間関降限院除際隠集離難電青静非面音項順頭頼題額顔願類飛食館馬駒験高髪鳴黄黒",W=["う9に-9新9大8→-7」-7し-7す7は-7 -6が-6で-6場6漢6さ5ん-5動5小5く4よ4本4）-4a3い-3お3と3わ3を-3写3時3、-2こ-2た2だ-2な2み-2り-2・-2並2同-2図2実2差-2決2直2?-1「-1か-1き-1け1ご1っ-1て-1ら-1る1ア-1会1先1入-1再-1台1合-1学1強1明1最1理1画1自1言1（-1", "を-43の-34・-34、-33が-29（-27に-25は-25全25）25」23で-22同22ま21「-20し19さ18て-17れ17ア17と-16め16か15そ-14っ14よ14所14も-12方12#-11一11前11白11え10お-9け9ん9：-9せ8だ8＝-8こ-7る-7問7少7葉7う-6く-6人6目6見6間6頭6／-6ご-5す5ど5べ5以5再-5面5入-4大-4数4次4毎4確-4行4音4 -3?-3a3い3き3や-3ら-3わ-3声3字3幕3後3版3物3画3短3絵3色3言3読-3/-2→-2た-2ち-2つ-2な2り-2公-2取-2受-2合-2場-2形2必2手2点2的2結2落-2語2げ1じ1ず1ば-1ゃ-1ろ1上-1並-1中1事1会-1作-1使-1例1元1先1切1動-1名1型1思-1撮-1書-1本1札1検-1決-1漢1由1直-1端1箱1者1視-1解1話1身1長1題1顔1黒1＋-1", "」154、141）137を130・121は119の114に112が108で79も78#-70る69と67：64＝58／53a-50た48く44て43う41い39漢-37ら36〜34ア-32っ-29…27方25き-24れ-24こ-22さ-22し-22す-22＋22じ21部20か17ば17見-17出-16動-16お-15め-14や14本-14画-14直-14/-13→-13え-13へ13わ-13一-12前-12合-12同-12場-12大-12そ-11字-11言-11せ-10な10ま-10全-10確-10】9み-9学-9文-9書-9最-9検-9よ-8り8入-8数-8時-8生-8目-8ご-7ち-7公-7自-7%6あ-6け-6中-6以-6先-6回-6決-6作-5実-5替-5約5要-5込-5開-5:-4ぐ4ほ-4事-4写-4切-4名-4図-4変-4定-4手-4点-4終-4聞-4話-4読-4』3だ-3ん-3人-3会-3使-3再-3分-3台-3度3後-3成-3所-3撮-3明-3未-3理-3用-3編-3起-3集-3面-3ぎ-2ず2べ-2ゃ2受-2外-2強-2新-2業-2止-2無-2秒-2第2素-2間-2げ-1つ-1ろ-1下-1並-1予-1今1企-1伸-1位-1何-1保-1共-1内-1冒-1初-1別-1効-1区-1半-1取-1報-1客-1小-1年-1引-1影-1必-1指-1料-1日-1有-1期-1様-1次-1残-1比-1気-1済-1相-1社-1立-1索-1結-1続-1置-1考-1者-1聴-1行-1表-1視-1解-1認-1語-1説-1調-1足-1返-1通-1道-1選-1長-1関-1音-1", "（135「91の-77は-77#73る-70ら-66に-64か-63＝63で-60が-59て-57な-52き-51を-51り-48も-47い-45く-44す-44た-43と-42だ-41う-39れ-38見38け-37ま-37ん-37し-36さ-35め-35え-28所28わ-26＋26そ25a23言23じ-20よ-20み-19一19出19ち-18入18せ-17人17使17同17切16時16あ15書15作14話14ず-13ば-13最13決13確13全12前12文12漢12大11読11べ-10聞10ろ-9今9写9動9変9方-9残9こ8ほ8無8つ-7何7声7式7形7思7自7→-6上6下6外6学-6絵6並5中5先5受5図5多5実5小5少5撮5止5比5物5生-5行5足5ぎ-4び-4伸4定-4差4本-4消4用-4者-4葉-4表4認-4音4高4?-3げ-3ね-3む-3公3再3別3始3引3強3後3必3数3日3札3検-3様-3次3法3渡3空3終3続3込-3選3部-3顔3お2ど-2や-2以-2企2会2分2効2台2場-2度-2当2戻2手2指2新2果-2案2気2社-2箱2色2送2違2重2長2面-2頭2予1体-1像-1共1判1勝1区1合1向1型1客-1寄1左1広1影-1成-1抜1探1材-1来1格-1業-1段1測1版1理1由-1画-1白1直1知1短1素1索-1結1聴-1落1解-1談-1質1進1道1録-1関1集-1順1験-1", "き37で-34、-33」-31。-24は-24わ24え23め22な-21を-20じ18っ18 -17）-17た-16に-16の-15ま-15a13う13本13べ12・-12（-12場11字11あ-10い10つ10も-9こ8ち8て-8ろ-8出-8葉8見-8面8「-7か7が-7す-7び7直-7級7し-6む6よ-6ら6り6る-6れ6検6画6さ-5だ-5と-5事5入-5分5定5漢5真5#-4く4ず4ゃ-4ん-4使-4度4社4解4部4／-4：-4ど-3ア-3件3幕3果3目-3者-3ね-2上-2像2初2同-2問2後2様-2確-2秒-2認2身2?-1…-1→-1け-1そ-1ば-1や-1作-1信1具1動-1取-1告1回1大-1客1式1影1思-1成1方-1明1時-1材1枚1欄-1版-1生1由1示1稿1置1行1調1開1際1集1願1＝-1", "を15さ14ん-13が11は10り10 -9「-9で9し8め8る8の7ろ7だ6て6な6・6直6a-5け-5に5か4じ-4っ4出4数-4方4替4目4者4（4た3と3わ-3ア-3画-3込3）3#2、-2あ-2き-2つ2み-2ら-2れ-2回2。1」-1い1え1せ-1ば1も1よ-1中1使-1学-1性1様1的1", "から32るの-26は、24同じ24aa-19たら18ので18てい-17まま17れば17ない16より16った15全部15いう14で、14なの-14いの-13こと-13でも13もう13アア-13んで-12#?-11その-11#/-10まだ10まと-10たの-9とが-9なら9 で8#か8」と8もの-8白い8#〜7い」7しい7て、7にも7のは7めて7少し7「〜6いる6だけ6では-6に、6には6る」6れた6アの6アを6問い6（）6##-5#%5うな5うの-5けて5す」5ても5と、5とか5アが5書き-5見て5言い5 a-4この4さん4した4すの-4て」4の方4ら、4ると4んな4ア）4以上4前の4場さ-4見た4#）3a）3」の-3ある3いで-3が、3きな3すぐ3なが-3よう-3る／3れて-3アは3ア・3一度3入れ-3再生-3切り3動画-3必ず3文字-3#:-2」）2いた2しか2する2ずつ2た」2たと-2だと2とい-2ど）2べて2ほど2も、2るか2る・2る）2る＝2れる-2んが2ア」2アで-2アと2アに-2公開-2合わ-2差し-2所：2書く2漢の2短い2落と-2）／2 の1#つ1#回-1#秒-1?#-1aの1いて1いな1い・1い＝1えた1える1か」1かっ-1かめ-1か所-1けた1さい1して1せて1つな-1で」1との1どう1なく1のが1まで1めた1める1わる1を、1んの1上が-1中で1人が1作り-1作る1出る1字起-1撮影-1方が1検索-1漢・1漢漢-1画面-1直し1確か-1確認-1編集-1視聴-1読み-1（#-1）：1", "アア-43##-41ので-38aa-34です-32」の30てい-26）は25/#-23のは-22には-21でも-20ない-20のま-20にも-19?#-18では-18」と17」は16たら-15）を15だけ-14るか-14）の14から-13とい13にし13でき-12とき-12ると-12）で12」で11とこ-11にな11ア#11a#-10いた-10てお-10はな-10動画-10同じ-10」を9さん-9った-9って-9とめ-9のよ-9のア9ん「9ア（9方式9約#9）に9」に8か所8した-8たい-8にす8るよ-8る所8〜#7いう-7して-7ただ-7てく-7のか-7のが-7もら-7るの-7漢漢-7いて-6いア6があ-6とし6のを-6らな-6）が6）と6」が5き出-5のに-5もう-5り直-5るこ5る前5・ア5場さ-5直し-5:#-4」→4いな-4いる-4こと-4す（4た所4てほ4てよ4とか-4とに-4とも-4と同4の漢4もい4られ-4り替4るア4る人4る時4る（4・漢4公開-4出し-4合わ-4大学-4確認-4言葉-4#「3?a-3」「3いま-3い合3い漢3い（3がな3が出3くな-3た時3た目3てあ-3てか-3と思3など-3の中3の頭3るた3んが-3入れ-3写真-3図解-3文字-3方法3書き-3替え-3月#3）→3、そ2、ア2いよ-2い切2い方-2う一2える-2がい2がる-2ごと-2する-2ずつ-2たも2たり-2たア2てる-2でし-2でな-2で見2とが-2との-2とは-2とア2と漢2なア2に出2は?-2は「2はい2ます-2ゃあ2るべ-2るん-2れば-2わせ-2を見2上げ-2全部-2再生-2台本-2撮影-2漢（2画面-2第#2終わ-2起こ-2込み-2#（1a（1→「1、こ1、ま1」か1いで-1いの-1うに-1お客-1かめ-1が漢1じア1そろ-1たか-1たと1たま-1ため-1た人1た後1た（1ても1て見1でア1で作1で出1で漢1で直1と言1どう-1なく-1の前-1の回1の方1の行1は#1はま1はア1まで-1める-1るだ-1る方1る漢1れた-1れる-1をし1んで-1んの-1アa1ア「1アの-1以上-1企画-1会社-1冒頭-1出す-1切り-1回数-1変わ-1字幕-1強調-1数字-1時間-1最初-1最後-1検索-1決ま-1直す-1確か-1素材-1編集-1見出-1視聴-1）か1：「1＝ア1", "ない-26よう-26まま-24いう20aa19こと18だけ-18その16もら16同じ16てい-14とき14もの14アア13ころ-12さん-12入れ12から-11# -10いい10する10なく-10#つ9いる-9とこ9（#9ある-8える-8この8確か8言葉8#級7よい7れる-7場さ-7見る7#本6あり6して6で、-6なる6んで-6出し-6動画6決ま6（ア6→ 5「ア5かけ5きる-5ため5つな5です-5ます-5まと5める-5分か5文字5書き5見て5言い5（a5いな-4かっ-4くだ-4す。-4は、4ほし4めて-4わせ-4全部4写真4出て4切り4図解4小さ4時は4画面4##3おい-3おり-3され-3した-3せる-3たら-3どう3は「-3はな-3まだ3まり-3も、-3もう3上が3並べ3伸び3作り3使う3出る3前に3変わ3大き3字幕3数字3書く3最後3止ま3比べ3無い3（「3（）3＝ア3#回2#秒-2いた-2があ-2きは-2ごと-2しい-2す」-2すね-2たい-2とし-2なら-2のア-2より-2ら、-2れた-2れて-2一度2中身2作っ2作る2先に2再生2前の2台本2名前2多い2大事2少し2差し2強調2所）2新し2最初2次の2決め2終わ2話し2読む2込み-2#?1#ア1#位1「漢1あと1い。-1いち1いて-1いの-1えて-1お客1か」-1かめ-1かを-1ける-1ここ1こし-1これ1さい-1しな1しま-1すか-1すよ-1ずつ-1では1と言1ので-1のは-1まっ-1らい-1らう-1らな-1られ-1りの-1る。-1るか-1ると-1るの-1れば-1わっ-1わり-1を見-1人が1企画1会社1使っ1使わ1元の1公開1出す1切る1別の1動か1受け1合わ1問い1変え1始め1実際1後ろ1思い1所は-1所（1書い1渡す1理由1真ん1確認1約#1素材1編集1考え1自分1自動1落と1説明1読み1質問1道具1違う1（漢1＝「1", "のまま13##/-9aaa-9ことが-9ている6アアの6アアを6新しい6という5ので、5アアが5ったら4ってい-4てから4ないの-4ような4ること-4アア）4aa）3ういう3なので3を全部3アアは3アアア3アア・3大きな3##%2##?2いうの-2いない2いので2ければ2さんが2と同じ2など）2のもの-2の切り2るので2るんで-2アアで-2アアと2アアに-2場さん2aaの1、その-1、同じ1いるの-1さんの1してい-1す所：1たら、1ったの-1ていな-1として1ない」1ないで-1はなく1はまだ1るのは1わせて1を見て1アア」1並べて1小さい1文字起-1確かめ-1話した1", "アアア-23aaa-15ではな-12#?#-11んです-11アア#11#/#-10さん「9とがあ-9なので-9まとめ-9アア（9してい-8#〜#6#か所6るので-6いので-5そのま-5るのは-5ってい-4ている-4てもら-4切り替4場さん-4書き出-4###-3いただ-3さんが-3してお-3ったら-3問い合3見た目3#:#-2」のよ-2いです-2いるか-2ことが-2ごとに-2じゃあ2という-2どうい2もう一2合わせ-2言い切2 a#-1いない-1したら-1たので-1ていた-1ていな-1ない（1ように-1るとき-1れてい-1アアa1アア「1作り直-1同じア1字起こ-1確かめ-1", "アアア-28aaa-22のまま-21てもら14/##-13ている-12という12として12ところ-11ので、-10のよう-10のアア9にする8になる8るよう-7###-6いアア6がある-6らない-6できる-5はなく-5ること5るとき5・アア5場さん-5）は、5:##-4き出し-4てほし4てよい4と同じ4るアア4合わせ-4?#秒-3?aa-3いかけ3い合わ3てある-3ていな-3ておい-3てから-3てくだ-3にした3にして3、アア2たとき2たもの2たアア2ってい-2ですね-2ではな-2ときは-2とアア2なアア2はない-2り直し-2るため2る前に2約##2起こし-2## -1a# -1a##-1、その1」と言1」は、1いない-1う一度1じアア1たら、-1ていう1ていた-1です。-1ですよ-1でアア1はアア1もらう-1り替え1るだけ-1ると、-1るので-1ア##1確かめ-1見出し-1）→ 1＝アア1", "ように-15アアア14ところ9## -8確かめ8もらう7場さん-7（アア6aaa5ような-5「アア4くださ-4ている-4ほしい4まとめ4んです-4おいて-3＝アア3いない-2かった-2しない2そのま2ときは2のアア-2新しい2決まり2（##2（aa2#?#1#アア1aaの1いうこ1いうの1お客様1がある-1ことが-1さんの-1そのも1だけで-1つなぎ1ていな-1ない。-1ない）-1なく、-1もらえ1使って1入れる1合わせ1書き出1真ん中1"],B=-53;
+  const KS = new Set(K), T = W.map(s => new Map(Array.from(s.matchAll(/([^\d-]+)(-?\d+)/g), m => [m[1], +m[2]]))), SH = [[-3, -2], [-2, -1], [-1, 0], [0, 1], [1, 2], [2, 3], [-2, 0], [-1, 1], [0, 2], [-3, 0], [-2, 1], [-1, 2], [0, 3]];
+  const cls = c => /[0-9０-９]/.test(c) ? "#" : /[A-Za-zＡ-Ｚａ-ｚ]/.test(c) ? "a" : /[ァ-ヶー]/.test(c) ? "ア" : /[一-龠々]/.test(c) ? (KS.has(c) ? c : "漢") : /[ぁ-ん、。・「」『』（）【】〈〉！？!?／/：:〜～…\s%％＝=→＋+]/.test(c) ? c : "?";
+  const BEF = "、。，．！？!?」』）】〉・…ー：:／/％%〜～ 々ぁぃぅぇぉっゃゅょァィゥェォッャュョヶ", AFT = "「『（【〈 ", NG = /くい|くく|くか|くな|しか|ような|ように|やって|な[いくかけ]/y,
+    KE = /(?:[問言食使追狙買思違扱払誘添向笑習洗吸救競]い|[建立当育捨]て|(?!少)[一-龠々][しりきちみえびねせげけめれべぎ])(?=[一-龠々])/g, KW = /つな[がぎぐげごい]|そもそも|ありがとう|ありがたい|じゃあ|なぜ|[問追]いかけ|呼びかけ|はさ[むみま]|まとめ|おすすめ|ください|いただ[いきくけ]|はい|手がけ|心がけ|見かけ|そのまま|できる|できた|それぞれ/g;
+  const HIRA = /[ぁ-ん]/, cuts = s => {
+    const x = s.split("").map(cls).join(""), n = x.length, no = new Set(), v = [], o = [];
+    for (const m of s.matchAll(KE)) no.add(m.index + 1).add(m.index + 2);
+    for (const m of s.matchAll(KW)) for (let i = 1; i < m[0].length; i++) no.add(m.index + i);
+    for (let i = 1; i < n; i++) {
+      NG.lastIndex = i;
+      if (BEF.includes(s[i]) || AFT.includes(s[i - 1]) || no.has(i) || NG.test(s) || ("をにはがもでとへの".includes(s[i]) && !HIRA.test(s[i + 1] || "")) || /^[こそあど]の$/.test(s.slice(Math.max(0, i - 2), i))) continue;
+      let p = B; for (let j = 0; j < 13; j++) { const a = i + SH[j][0], b = i + SH[j][1]; if (a >= 0 && b <= n) p += T[j].get(x.slice(a, b)) || 0; }
+      v[i] = p; if (p > 0) o.push(i);
+    }
+    const more = (a, b) => {
+      if (b - a < 9) return; let m = 0;
+      for (let i = a + 2; i <= b - 2; i++) {
+        const h = HIRA.test(s[i - 1]), g = HIRA.test(s[i]), y = x[i - 1] === "ア", z = x[i] === "ア", q = /[一-龠漢]/;
+        if (v[i] > -60 && ((h && !g && !/[おご]/.test(s[i - 1])) || (y && q.test(x[i])) || (z && q.test(x[i - 1])) || /[、。！？!?」』】]/.test(s[i - 1])) && (!m || v[i] > v[m])) m = i;
+      }
+      if (m) { o.push(m); more(a, m); more(m, b); }
+    };
+    const e = [0, ...o, n]; for (let k = 1; k < e.length; k++) more(e[k - 1], e[k]);
+    return o.sort((a, b) => a - b);
   };
-  const block = n => { let e = n.parentElement; while (e && INLINE.test(e.tagName)) e = e.parentElement; return e; };
+  const SKIP = "script,style,textarea,input,svg,.nw,#art", INLINE = /^(MARK|SPAN|B|EM|I|A|STRONG)$/, seen = new WeakSet();
+  const block = n => { let e = n.parentElement; while (e && INLINE.test(e.tagName) && getComputedStyle(e).display === "inline") e = e.parentElement; return e; };
+  const put = run => {
+    const s = run.map(n => n.data).join(""), c = run.some(n => !seen.has(n)) && /[ぁ-んァ-ヶ一-龠]/.test(s) ? cuts(s) : []; let end = s.length;
+    for (let k = run.length - 1; k >= 0; k--) {
+      let n = run[k]; const from = end - n.data.length;
+      if (!seen.has(n)) {
+        seen.add(n);
+        for (let i = c.length - 1; i >= 0; i--) if (c[i] >= from && c[i] < end) { const p = c[i] - from; let r = n; if (p > 0) { r = n.splitText(p); seen.add(r); } else while (!r.previousSibling && INLINE.test(r.parentElement.tagName)) r = r.parentElement; r.before(document.createElement("wbr")); }
+      }
+      end = from;
+    }
+  };
   const walk = root => {
     if (root.closest(SKIP)) return;
-    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
-    while (tw.nextNode()) list.push(tw.currentNode);
-    let last = null, p = "";
-    list.forEach(n => {
-      if (!/[ぁ-んァ-ヶ一-龠]/.test(n.data) || n.parentElement.closest(SKIP)) { last = null; return; }
-      const box = block(n), f = document.createDocumentFragment(), before = n.previousSibling; let buf = "", made = false;
-      if (box !== last || (before && /^(WBR|BR)$/.test(before.nodeName))) p = "";
-      for (const {segment: w} of seg.segment(n.data)) { if (p && cut(p, w)) { f.append(buf, document.createElement("wbr")); buf = ""; made = true; } buf += w; p = w; }
-      last = box;
-      if (made) { f.append(buf); n.replaceWith(f); }
-    });
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), all = []; let run = [], box = null;
+    const flush = () => { if (run.length) all.push(run); run = []; };
+    while (tw.nextNode()) {
+      const n = tw.currentNode;
+      if (n.nodeType === 1) { if (n.tagName === "BR" || n.matches(SKIP)) flush(); continue; }
+      if (n.parentElement.closest(SKIP)) continue;
+      const b = block(n); if (b !== box) flush(); box = b; run.push(n);
+    }
+    flush(); all.forEach(put);
   };
-  document.documentElement.classList.add("nophrase");
-  const ob = new MutationObserver(ms => { ob.disconnect(); new Set(ms.flatMap(m => Array.from(m.addedNodes)).map(x => x.nodeType === 3 ? x.parentElement : x)).forEach(x => { if (x && x.nodeType === 1 && x.isConnected) walk(x); }); watch(); });
+  document.documentElement.classList.add("nophrase"); window.phrase = walk;
+  const ob = new MutationObserver(ms => { ob.disconnect(); new Set(ms.flatMap(m => Array.from(m.addedNodes)).map(x => x.nodeType === 3 ? x.parentElement : x)).forEach(x => { if (x && x.nodeType === 1 && x.isConnected) walk(INLINE.test(x.tagName) && x.parentElement ? x.parentElement : x); }); watch(); });
   const watch = () => ob.observe(document.body, {childList: true, subtree: true});
   walk(document.body); watch();
 })();
