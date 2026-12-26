@@ -588,8 +588,7 @@ function reset() {
 async function readHp(req) {
   const lines = req.hp ? ["ホームページを開いています", "事例・よくある質問・料金などのページも読んでいます"] : ["書いていただいた内容を読んでいます"];
   if (req.youtube) lines.push("いまのチャンネルの動画を調べています");
-  lines.push("動画で話せる事実を選んでいます", "質問の選択肢を考えています");
-  loading(lines, 4500, "20秒ほどかかります。このままお待ちください。");
+  loading(lines, 6000, "20秒ほどかかります。このままお待ちください。");
   try {
     const r = await callApi(req).catch(e => { if (!e.transport) throw e; return callApi(req); });
     clearInterval(timer);
@@ -675,7 +674,7 @@ function renderStep() {
     worry: [h ? "その方が応募を決める前に、いちばん気にすることは？" : "その方が決める前に、いちばんよく聞かれることは？", "1本目は、この質問に答える動画にします。"],
     stance: [`「${a.worry}」と聞かれたら、御社はいつもどう答えていますか？`, "近いものを選ぶと、下の欄に入ります。御社の言い方に直していただくほど、よその会社には作れない台本になります。"],
     show: ["動画で見せられるものは、どれですか？", "いくつでも選べます。実物が映ると、話に説得力が出ます。"],
-    extra: ["ほかの会社と比べた、御社のやり方や実績を1つ教えてください", (byHp() ? "ホームページだけでは、" : "いただいた内容だけでは、") + "御社だけの事実が足りませんでした。数字や実際にあったことが入ると、台本の中身が変わります。"],
+    extra: ["御社の強みや実績を教えてください", "一次情報を入れることで、台本の厚みが増します。"],
   }[k];
   const bar = `<div class="steps" aria-hidden="true">${list.map((x, j) => `<i class="${j < i ? "done" : j === i ? "now" : ""}"></i>`).join("")}</div>`;
   const opt = (t, on, j) => `<button type="button" class="opt${on ? " on" : ""}" data-i="${j}" aria-pressed="${!!on}">${esc(t)}</button>`;
@@ -692,7 +691,7 @@ function renderStep() {
     const items = S.opts.show, mine = a.show.filter(x => !items.includes(x)).join("、");
     body = `<div class="opts many">${items.map((t, j) => opt(t, a.show.includes(t), j)).join("")}</div>
       <div class="own"><label for="ownshow">ほかに見せられるもの<span class="opt-t">あれば</span></label><input type="text" id="ownshow" value="${esc(mine)}" placeholder="例：工具、過去の図面"></div>
-      ${list.includes("extra") ? "" : `<div class="own"><label for="ownextra">動画で伝えたい実績や考え<span class="opt-t">あれば</span></label><textarea id="ownextra" rows="3" placeholder="${byHp() ? "ホームページに書いていない" : "まだ書いていない"}ことがあれば、ここに">${esc(a.extra)}</textarea></div>`}`;
+      ${list.includes("extra") ? "" : `<div class="own"><label for="ownextra">御社の強みや実績<span class="opt-t">あれば</span></label><textarea id="ownextra" rows="3" placeholder="${byHp() ? "ホームページに書いていない" : "まだ書いていない"}ことがあれば、ここに">${esc(a.extra)}</textarea></div>`}`;
   } else body = `<textarea id="ownextra" rows="4" placeholder="例：見積もりは現場を2回見てから出す。去年は40件のうち31件が紹介だった">${esc(a.extra)}</textarea>`;
   const last = i === n - 1;
   $("#ask4").innerHTML = `${bar}<div class="card main-card"><div class="qno">質問 ${i + 1}／${n}</div><div class="qt">${esc(T[0])}</div><p class="hint">${esc(T[1])}</p>${body}
