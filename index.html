@@ -40,9 +40,7 @@ header span{font-size:11px;letter-spacing:.3em;opacity:.8}
 /* ---- 最初の画面 ---- */
 .hero{padding:30px 0 84px;background:var(--navy);box-shadow:0 0 0 100vmax var(--navy);clip-path:inset(0 -100vmax);color:#fff}
 .hero+.card{margin-top:-60px}
-.eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:13px;font-weight:700;color:var(--accent-y);letter-spacing:.06em}
-.eyebrow span{letter-spacing:.14em}
-.eyebrow i{width:28px;height:1px;background:currentColor}
+.eyebrow{margin:0 0 14px;font-size:14px;font-weight:700;color:var(--accent-y);letter-spacing:.06em}
 h1{font-size:clamp(21px,6.65vw,25px);line-height:1.5;margin:0 0 16px;letter-spacing:.03em;color:var(--navy);font-weight:700}
 .hero h1{color:#fff}
 .mark{color:var(--accent-y)}
@@ -174,8 +172,6 @@ textarea:focus,input:focus{outline:0;border-color:var(--navy2);box-shadow:0 0 0 
 .rnav .rcta{padding:14px 14px 13px;background:var(--aqua);color:var(--navy);border-bottom:0}
 .s{scroll-margin-top:52px;padding-top:44px}
 .sh1{margin:0 0 14px}
-.sh1 .en{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--deep);margin:0 0 4px}
-.sh1 .en::after{content:"";width:28px;height:1px;background:currentColor}
 .sh1 h2{font-size:22px;line-height:1.5;margin:0;color:var(--navy);letter-spacing:.03em}
 .sh1 p.d{font-size:14px;line-height:1.8;color:var(--sub);margin:6px 0 0}
 .s>.card{margin:12px 0}
@@ -429,7 +425,7 @@ ul.pts li,ul.todo li{margin:5px 0}
 
 <section id="form">
   <div class="hero">
-    <p class="eyebrow"><span>FREE TOOL</span><i></i>無料のYouTube設計</p>
+    <p class="eyebrow">無料のYouTube設計</p>
     <h1><span class="nw">御社専用のYouTube設計と、</span><br><span class="nw"><span class="mark">1本目の台本</span>が届きます</span></h1>
   <p class="lead">ホームページのURLを入れて、<b>4つの質問に選んで答えるだけ</b>。YouTubeの動画をその場で調べて、御社だから話せる企画と台本にします。3分ほどでできます（無料）。</p>
   </div>
@@ -831,7 +827,7 @@ function hitHtml(h, why) {
       <div class="bar me"><span>この動画</span><div class="t"><i style="width:calc(100% - 5em)"></i><b>${man(h.views)}回</b></div></div></div>
     ${why ? `<p class="see">${esc(why)}</p>` : ""}</div>`;
 }
-const sec = (id, en, title, d, body) => `<section class="s" id="${id}"><div class="sh1"><p class="en">${en}</p><h2>${title}</h2>${d ? `<p class="d">${d}</p>` : ""}</div>${body}</section>`;
+const sec = (id, title, d, body) => `<section class="s" id="${id}"><div class="sh1"><h2>${title}</h2>${d ? `<p class="d">${d}</p>` : ""}</div>${body}</section>`;
 const again = p => `<div class="card"><p class="hint" style="margin:0">ここだけ、うまく作れませんでした。</p><button type="button" class="mk redo" data-p="${p}">もう一度つくる</button></div>`;
 
 function renderResult() {
@@ -840,22 +836,22 @@ function renderResult() {
   let html = "";
   // 進め方
   const way = m.way || {label: "", why: ""};
-  html += add("s-way", "進め方", sec("s-way", "STRATEGY", "御社の進め方", "", `
+  html += add("s-way", "進め方", sec("s-way", "御社の進め方", "", `
     <div class="card navy way"><p class="big">${esc(way.label)}</p><p class="why">${esc(way.why)}</p>
       ${crow("届ける相手", a.who)}${d ? crow("チャンネル", d.concept) + crow("選ばれる理由", d.win) : ""}</div>
     ${!m.failed && m.compared ? `${numsHtml(m)}${m.hits.length ? `<div class="card"><div class="h2">いちばん伸びていた動画</div>${hitHtml(m.hits[0], ((d && d.why) || {})[m.hits[0].v])}</div>` : ""}` : ""}`));
   // いまのチャンネル
-  if (b.channel) html += add("s-now", "いまのチャンネル", sec("s-now", "YOUR CHANNEL", "いまのチャンネル", `${W().safe}ための5つの役割が、そろっているかを見ました。`, channelHtml(b.channel)));
+  if (b.channel) html += add("s-now", "いまのチャンネル", sec("s-now", "いまのチャンネル", `${W().safe}ための5つの役割が、そろっているかを見ました。`, channelHtml(b.channel)));
   // 最初の1本
-  html += add("s-first", "1本目と台本", sec("s-first", "FIRST VIDEO", "最初に撮る1本", "", S.first ? firstHtml() : again("first")));
+  html += add("s-first", "1本目と台本", sec("s-first", "最初に撮る1本", "", S.first ? firstHtml() : again("first")));
   // 8本
-  html += add("s-plans", "最初の8本", sec("s-plans", "LINEUP", `最初の${ps.length}本`, `上から順に出していくと、${W().before}知りたいことがそろいます。押すと、中身が開きます。`, d ? plansHtml(ps) : again("design")));
+  html += add("s-plans", "最初の8本", sec("s-plans", `最初の${ps.length}本`, `上から順に出していくと、${W().before}知りたいことがそろいます。押すと、中身が開きます。`, d ? plansHtml(ps) : again("design")));
   // 質問
-  html += add("s-qs", "質問10個", sec("s-qs", "QUESTIONS", `${W().who}の質問`, `${W().just}で、御社の材料で答えられるものから並べています。動画にも、${W().page}にも使えます。`, S.qs19 ? `<div class="card" id="qbox">${qsHtml(5)}</div>` : again("qs19")));
+  html += add("s-qs", "質問10個", sec("s-qs", `${W().who}の質問`, `${W().just}で、御社の材料で答えられるものから並べています。動画にも、${W().page}にも使えます。`, S.qs19 ? `<div class="card" id="qbox">${qsHtml(5)}</div>` : again("qs19")));
   // AI検索
   if (S.ask) html += add("s-ai", "AI検索", aiHtml());
   // 見られた動画
-  if (!m.failed && m.compared) html += add("s-hits", "見られた動画", sec("s-hits", "RESEARCH", `${W().same}に、よく見られた動画`, `「${m.seeds.slice(0, 3).map(esc).join("」「")}」などで出てきた${m.channels}チャンネルの、公開3年以内の動画${m.compared.toLocaleString("ja-JP")}本を比べました。`, `
+  if (!m.failed && m.compared) html += add("s-hits", "見られた動画", sec("s-hits", `${W().same}に、よく見られた動画`, `「${m.seeds.slice(0, 3).map(esc).join("」「")}」などで出てきた${m.channels}チャンネルの、公開3年以内の動画${m.compared.toLocaleString("ja-JP")}本を比べました。`, `
     <div class="card" id="hitbox">${m.hits.length ? hitsHtml(3) : `<p class="hint" style="margin:0">いつもより大きく伸びた動画は、見つかりませんでした。広い言葉では比べにくい分野なので、御社がよく聞かれる質問から始めます。</p>`}</div>`));
   // 言葉・名前・材料
   html += add("s-more", "言葉と材料", moreHtml(m));
@@ -938,7 +934,7 @@ function qsHtml(n) {
 }
 function aiHtml() {
   const k = S.ask, own = k.pages.some(p => p.own);
-  return sec("s-ai", "AI SEARCH", "AIに1回、聞いてみました", `${W().pick}聞きそうな質問を、AI（Claude）に、ネット検索を使って答えてもらいました。`, `
+  return sec("s-ai", "AIに1回、聞いてみました", `${W().pick}聞きそうな質問を、AI（Claude）に、ネット検索を使って答えてもらいました。`, `
     <div class="card"><p class="ask-q">${esc(k.q)}</p><p class="ask-a">${esc(k.short)}</p>
       <div class="h2">AIが根拠にしたページ</div><ul class="cite">${k.pages.map((p, i) => `<li><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener nofollow"><i class="no z">${i + 1}</i><div><b>${esc(p.title)}</b><span>${esc(p.host)}${p.own ? "（御社のページ）" : ""}</span><span>使われた情報：${esc(p.what)}</span></div></a></li>`).join("")}</ul>
       <p class="note">${own ? "御社のページが使われていました。" : byHp() ? "御社のページは、この中にありませんでした。" : ""}1回聞いただけの結果です。聞くたびに変わり、ChatGPTやGeminiでも変わります。</p></div>
@@ -946,7 +942,7 @@ function aiHtml() {
 }
 function moreHtml(m) {
   const kws = (m.kws || []).slice(0, 24), used = new Set(plans().filter(Boolean).map(p => p.kw).concat(((S.qs19 || {}).qs || []).map(q => q.kw)).filter(Boolean)), names = (S.design && S.design.names) || [], fs = (S.base.facts || []).filter(f => !S.ans.off.includes(f.f));
-  return sec("s-more", "MATERIALS", "検索の言葉と、使った材料", "", `
+  return sec("s-more", "検索の言葉と、使った材料", "", `
     ${kws.length ? `<div class="card"><div class="h2">検索窓に出てくる言葉（${kws.length}個）</div><div class="chips">${kws.map(w => `<span class="chip${used.has(w) ? " on" : ""}">${esc(w)}</span>`).join("")}</div><p class="note">YouTubeとGoogleの検索窓に、続きとして実際に出てくる言葉です。濃い青は、上の企画と質問で使ったものです。</p></div>` : ""}
     ${names.length ? `<div class="card"><div class="h2">チャンネル名の案</div><div class="chips">${names.map(n => `<span class="chip">${esc(n)}</span>`).join("")}</div></div>` : ""}
     ${fs.length ? `<div class="card" style="padding-top:8px;padding-bottom:8px"><details class="fold" style="border-top:0"><summary>${byHp() ? "御社のホームページ" : "書いていただいた内容"}から使った事実（${fs.length}個）</summary><div class="in"><ul class="todo">${fs.map(f => `<li>${esc(f.text)}<span class="src">${safeUrl(f.url) ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.page)}</a>：` : ""}「${esc(f.quote)}」</span></li>`).join("")}</ul></div></details></div>` : ""}`);
