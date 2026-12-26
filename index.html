@@ -182,7 +182,7 @@ textarea:focus,input:focus{outline:0;border-color:var(--navy2);box-shadow:0 0 0 
 .navy .crow>b{color:var(--accent-y)}
 /* 進め方 */
 .way{padding:28px 20px 24px}
-.way .big{font-size:28px;font-weight:700;line-height:1.4;margin:0 0 10px}
+.way .big{font-size:clamp(18.5px,6vw,25px);font-weight:700;line-height:1.5;margin:0 0 10px}
 .way .why{font-size:14.5px;line-height:1.85;margin:0 0 18px;color:#dbe8f9}
 .way .crow{grid-template-columns:1fr;gap:2px;padding:12px 0}
 .way .crow>div{font-size:16px}
@@ -335,7 +335,7 @@ ul.pts li,ul.todo li{margin:5px 0}
 
 @media (min-width:480px){
   h1,.rhead h1{font-size:30px}
-  .way .big{font-size:30px}
+  .way .big{font-size:26px}
   .hit a{grid-template-columns:176px minmax(0,1fr);gap:16px}
   .card{padding:28px 28px}
   .way{padding:32px 28px 28px}
@@ -355,7 +355,7 @@ ul.pts li,ul.todo li{margin:5px 0}
   body.wide .s{scroll-margin-top:0}
   body.wide .rnav .rcta{margin:16px 0 0;padding:14px 8px;border-left:0;border-radius:5px;text-align:center;color:var(--navy)}
   .sh1 h2{font-size:28px}
-  .way .big{font-size:32px}
+  .way .big{font-size:30px}
   .way .crow{grid-template-columns:6.4em 1fr;gap:12px}
   .stitle{font-size:24px}
   .consult .ct{font-size:26px}
@@ -486,8 +486,8 @@ const hire = () => S.base && S.base.goal === "採用";
 const byHp = () => !!(S.base && S.base.hp === "ok");   // ホームページから読み取れたか（無ければ、書いていただいた内容で作っている）
 const roleName = k => (hire() ? ROLES_HIRE : ROLES)[k] || "";
 // 採用が目標のときは、相手の呼び方を入れ替える（お客さん→応募する人、頼む前→応募の前）
-const W = () => hire() ? {who: "応募する人", same: "同じターゲット", before: "応募の前に", tag: "応募前の不安に答える", safe: "安心して応募してもらう", pick: "応募する人が会社を選ぶ前に"}
-  : {who: "お客さん", same: "同じターゲット", before: "頼む前に", tag: "頼む前の不安に答える", safe: "お客さんに安心して頼んでもらう", pick: "お客さんが会社を決める直前に"};
+const W = () => hire() ? {who: "応募する人", same: "同じターゲット", tag: "応募前の不安に答える", safe: "安心して応募してもらう", pick: "応募する人が会社を選ぶ前に"}
+  : {who: "お客さん", same: "同じターゲット", tag: "頼む前の不安に答える", safe: "お客さんに安心して頼んでもらう", pick: "お客さんが会社を決める直前に"};
 
 // いまの状態。上の段＝設計（第19版）、下の段＝取材と台本（これまでの画面）
 const fresh = () => ({rid: "", base: null, opts: {who: [], show: []}, ans: {who: "", worry: "", stance: "", show: [], extra: "", off: []}, wi: 0, step: 0, stance: {}, mkKey: "", market: null, marketP: null, ask: null, askP: null,
@@ -796,6 +796,8 @@ function workState() {
 
 // ---------- 結果 ----------
 // 進め方の理由。どの進め方にするかと数字は、裏側の計算のまま。文だけをここで作る（前に作った結果にも、いまの言い方で出る）
+const WAY_NAME = {search: "検索キーワードを用いて、視聴者を獲得する", narrow: "悩みを絞った検索キーワードで、視聴者を獲得する", close: "商談の前に、不安を解消する", recruit: "応募の前に、仕事と人を知ってもらう"};
+const wayName = m => { const w = m.way || {}; return WAY_NAME[w.key] || w.label || ""; };
 function wayWhy(m) {
   const w = m.way || {}, n = m.over3ch || 0, ch = n + (n < 10 ? "つ" : "") + "のチャンネル";
   if (m.failed || w.key === "recruit" || w.key === "close") return w.why || "";
@@ -826,7 +828,7 @@ function renderResult() {
   // 進め方
   const way = m.way || {label: "", why: ""};
   html += add("s-way", "進め方", sec("s-way", "御社の進め方", "", `
-    <div class="card navy way"><p class="big">${esc(way.label)}</p><p class="why">${esc(wayWhy(m))}</p>
+    <div class="card navy way"><p class="big">${esc(wayName(m)).split("、").map((x, i, l) => `<span class="nw">${x}${i < l.length - 1 ? "、" : ""}</span>`).join("<wbr>")}</p><p class="why">${esc(wayWhy(m))}</p>
       ${crow("ターゲット", a.who)}${d ? crow("チャンネル", d.concept) + crow("選ばれる理由", d.win) : ""}</div>
     ${!m.failed && m.compared ? `${numsHtml(m)}${m.hits.length ? `<div class="card"><div class="h2">いちばん伸びていた動画</div>${hitHtml(m.hits[0])}</div>` : ""}` : ""}`));
   // いまのチャンネル
@@ -834,7 +836,7 @@ function renderResult() {
   // 最初の1本
   html += add("s-first", "1本目の企画", sec("s-first", "1本目の企画", "", S.first ? firstHtml() : again("first")));
   // 最初の5本（2026-12-26 の夜までに作った結果は8本）
-  html += add("s-plans", `最初の${ps.length}本`, sec("s-plans", `最初の${ps.length}本の企画`, `${ps.length > 5 ? "" : "最初の1ヶ月で行う企画です。"}上から順に出していくと、${W().before}知りたいことがそろいます。押すと、中身が開きます。`, d ? plansHtml(ps) : again("design")));
+  html += add("s-plans", `最初の${ps.length}本`, sec("s-plans", `最初の${ps.length}本の企画`, `${ps.length > 5 ? "" : "最初の1ヶ月で行う企画です。"}上から順に投稿していくことをおすすめします。押すと、中身が開きます。`, d ? plansHtml(ps) : again("design")));
   // AI検索
   if (S.ask) html += add("s-ai", "AI検索", aiHtml());
   // 再生されている動画
@@ -910,7 +912,7 @@ function plansHtml(ps) {
   const nos = l => `<span class="nos">${l.map(n => `<i class="no z">${n}</i>`).join("")}</span>`;
   return `<div class="card" style="padding-top:4px;padding-bottom:4px">${ps.map(item).join("")}</div>
     <div class="card"><div class="h2">まとめて撮れる組み合わせ</div><table class="shoot">${rows.map(r => `<tr><th><b>${esc(r.who)}</b><br>${esc(r.place)}</th><td>${nos(r.n)}</td></tr>`).join("")}</table><p class="note">話す人と場所が同じ動画です。数字は、上の何本目かです。</p></div>
-    ${S.base.channel ? "" : `<div class="card" style="padding-top:8px;padding-bottom:8px"><details class="fold" style="border-top:0"><summary>この${ps.length}本で、${W().before}知りたいことがそろいます</summary><div class="in"><ul class="roles">${Object.keys(ROLES).filter(k => by[k]).map(k => `<li><span>${esc(roleName(k))}</span>${nos(by[k])}</li>`).join("")}</ul></div></details></div>`}`;
+    ${S.base.channel ? "" : `<div class="card" style="padding-top:8px;padding-bottom:8px"><details class="fold" style="border-top:0"><summary>${ps.length}本それぞれの役割</summary><div class="in"><ul class="roles">${Object.keys(ROLES).filter(k => by[k]).map(k => `<li><span>${esc(roleName(k))}</span>${nos(by[k])}</li>`).join("")}</ul></div></details></div>`}`;
 }
 function aiHtml() {
   const k = S.ask, own = k.pages.some(p => p.own);
@@ -1015,7 +1017,7 @@ function renderPaper() {
   const b = S.base, d = S.design, f = S.first, s = S.scripts[0] || f, m = S.market || {}, way = m.way || {}, ps = plans();
   const dl = l => `<dl>${l.filter(x => x[1]).map(x => `<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join("")}</dl>`, j = l => (l || []).map(esc).join("／");
   $("#paper").innerHTML = `<div class="top"><b>${esc(b.company || "御社")}のYouTube設計</b><span>${esc(S.date || new Date().toLocaleDateString("ja-JP"))}<br>株式会社Tsuzuru　YouTube無料設計</span></div>
-    ${dl([["進め方", `<b>${esc(way.label)}</b>　${esc(wayWhy(m))}`], ["チャンネル", d && esc(d.concept)], ["選ばれる理由", d && esc(d.win)], ["ターゲット", esc(S.ans.who)]])}
+    ${dl([["進め方", `<b>${esc(wayName(m))}</b>　${esc(wayWhy(m))}`], ["チャンネル", d && esc(d.concept)], ["選ばれる理由", d && esc(d.win)], ["ターゲット", esc(S.ans.who)]])}
     ${f ? `<h3>1本目の企画：${plain(esc(s.title))}</h3><div class="two">${dl([["御社の答え", (f.gist || []).map((x, i) => (i + 1) + ". " + esc(x)).join("<br>")]])}${dl([["用意する物", j(f.prepare)], ["公開したあと", (f.after || []).map(x => "・" + esc(x)).join("<br>")]])}</div>` : ""}
     ${d ? `<h3>最初の${ps.length}本の企画</h3><table><tr><th></th><th>タイトル</th><th>答えの要旨</th></tr>${ps.map((p, i) => p ? `<tr><td>${i + 1}</td><td>${plain(esc(p.title))}</td><td>${plain(esc(Array.isArray(p.gist) ? p.gist[0] : p.gist))}</td></tr>` : "").join("")}</table>` : ""}
     ${m.compared ? `<p class="ft">YouTubeの動画${m.compared.toLocaleString("ja-JP")}本を比べて作りました。通常の3倍以上再生された動画は${m.over3}本${m.hits && m.hits[0] ? `（例：${esc(m.hits[0].title)}＝通常の${esc(m.hits[0].x)}倍）` : ""}。</p>` : ""}
