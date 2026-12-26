@@ -23,7 +23,7 @@ html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--ink);font-family:"Noto Sans JP","Hiragino Sans",sans-serif;font-size:15px;font-weight:500;line-height:1.8;letter-spacing:.02em;font-feature-settings:"palt";word-break:auto-phrase;text-wrap:pretty;overflow-x:clip;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;z-index:-1;inset:0;background:linear-gradient(240deg,#e2f0fb 0 26vmin,transparent 0),linear-gradient(60deg,#e9f4fc 0 30vmin,#f3f9fe 0 46vmin,transparent 0)}
 .hide{display:none!important}
-.nw{white-space:nowrap}
+.nw,.rg{white-space:nowrap}
 img{max-width:100%}
 a{color:var(--navy2)}
 button{font:inherit;color:inherit;letter-spacing:inherit}
@@ -319,7 +319,7 @@ ul.pts li,ul.todo li{margin:5px 0}
 .plan .t{display:block;font-weight:700;font-size:15.5px;line-height:1.6;color:var(--navy)}
 .plan .m{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:7px}
 .plan .in{padding:0 0 20px}
-.plan .crow{grid-template-columns:5.6em 1fr}
+.plan .crow{grid-template-columns:6.4em 1fr;gap:10px}
 .ref{display:grid;grid-template-columns:112px 1fr;gap:12px;background:var(--tint);padding:10px;margin-top:12px;text-decoration:none;color:inherit}
 .ref img{width:112px;height:63px;object-fit:cover;display:block;background:#d9e8f6}
 .ref small{display:block;font-size:13px;font-weight:700;color:var(--navy2);line-height:1.5}
@@ -840,7 +840,7 @@ const ic = n => `<svg class="ic" viewBox="0 0 48 48" aria-hidden="true" focusabl
 const SEC_IC = {"s-way": "route", "s-now": "tv", "s-first": "script", "s-plans": "five", "s-hits": "chart", "s-more": "key"};
 const crow = (k, v, raw) => v ? `<div class="crow"><b>${k}</b><div>${raw ? v : esc(v)}</div></div>` : "";
 function numsHtml(m) {
-  return `<div class="nums"${m.over3 ? "" : ' style="grid-template-columns:1fr 1fr"'}><div><b>${m.compared.toLocaleString("ja-JP")}<small>本</small></b><span>比べた動画</span></div><div><b>${m.over3}<small>本</small></b><span>通常の3倍以上<br>再生された動画</span></div>${m.over3 ? `<div><b>${m.small}<small>ch</small></b><span>そのうち登録者<br>1万人未満</span></div>` : ""}</div>`;
+  return `<div class="nums"${m.over3 ? "" : ' style="grid-template-columns:1fr 1fr"'}><div><b>${m.compared.toLocaleString("ja-JP")}<small>本</small></b><span>比べた動画</span></div><div><b>${m.over3}<small>本</small></b><span>通常の3倍以上<br>再生された動画</span></div>${m.over3 ? `<div><b>${m.small}<small>ch</small></b><span>そのうち<wbr>登録者<br>1万人未満</span></div>` : ""}</div>`;
 }
 function hitHtml(h) {
   const w = Math.max(1, Math.round(h.usual / h.views * 100));
@@ -1158,7 +1158,7 @@ async function makeScript() {
   }
 }
 
-const mark = t => esc(t).replace(/《([^《》]*)》/g, '<mark class="you">$1</mark>').replace(/[《》]/g, "").replace(/〔\s*〕/g, '<span class="slot">青い枠</span>').replace(/〔([^〔〕]*)〕/g, '<span class="slot">$1</span>');
+const mark = t => esc(t).replace(/《([^《》]*)》/g, '<mark class="you">$1</mark>').replace(/[《》]/g, "").replace(/〔\s*〕/g, '<span class="slot">青い枠</span>').replace(/〔([^〔〕]*)〕/g, (m, x) => x.length < 9 ? `<wbr><span class="slot nw">${x}</span>` : `<span class="slot">${x}</span>`);
 const plain = t => String(t || "").replace(/[《》]/g, "");
 function scriptAsText(s) {
   const L = [];
@@ -1316,17 +1316,19 @@ async function doFill() {
     for (const m of s.matchAll(KW)) for (let i = 1; i < m[0].length; i++) no.add(m.index + i);
     for (let i = 1; i < n; i++) {
       NG.lastIndex = i;
-      if (BEF.includes(s[i]) || AFT.includes(s[i - 1]) || no.has(i) || NG.test(s) || ("をにはがもでとへの".includes(s[i]) && !HIRA.test(s[i + 1] || "")) || /^[こそあど]の$/.test(s.slice(Math.max(0, i - 2), i))) continue;
+      if (BEF.includes(s[i]) || AFT.includes(s[i - 1]) || (/[〜～]/.test(s[i - 1]) && x[i] === "#") || no.has(i) || NG.test(s) || ("をにはがもでとへの".includes(s[i]) && !HIRA.test(s[i + 1] || "")) || /^[こそあど]の$/.test(s.slice(Math.max(0, i - 2), i))) continue;
       let p = B; for (let j = 0; j < 13; j++) { const a = i + SH[j][0], b = i + SH[j][1]; if (a >= 0 && b <= n) p += T[j].get(x.slice(a, b)) || 0; }
       v[i] = p; if (p > 0) o.push(i);
     }
+    const wide = (a, b) => { let t = 0; for (let i = a; i < b; i++) t += s[i] < "\x7f" ? .55 : 1; return t; }, KJ = c => /[一-龠漢]/.test(c), JP = c => c === "ア" || KJ(c), TL = /い[るまたい]|お[一-龠りけき]|く[れだ]|もら|み[てたる]|す[れる]|な[っりる]|うれ|いただ|あ[りる]|じゃ|どう|よろ|ほし/y;
     const more = (a, b) => {
-      if (b - a < 9) return; let m = 0;
+      if (wide(a, b) < 9) return; let m = 0, f = 0;
       for (let i = a + 2; i <= b - 2; i++) {
-        const h = HIRA.test(s[i - 1]), g = HIRA.test(s[i]), y = x[i - 1] === "ア", z = x[i] === "ア", q = /[一-龠漢]/;
-        if (v[i] > -60 && ((h && !g && !/[おご]/.test(s[i - 1])) || (y && q.test(x[i])) || (z && q.test(x[i - 1])) || /[、。！？!?」』】]/.test(s[i - 1])) && (!m || v[i] > v[m])) m = i;
+        if (v[i] === undefined) continue; const h = HIRA.test(s[i - 1]), g = HIRA.test(s[i]), p = x[i - 1], r = x[i];
+        if ((/[、。！？!?」』】]/.test(s[i - 1]) || (v[i] > -60 && h && !g && !/[おご]/.test(s[i - 1])) || (v[i] > -100 && ((p === "ア" && KJ(r)) || (r === "ア" && KJ(p)))) || (v[i] > -160 && ((p === "a" && JP(r)) || (r === "a" && JP(p))))) && (!m || v[i] > v[m])) m = i;
+        TL.lastIndex = i; if (h && g && v[i] > -60 && TL.test(s) && (/[てばらにとくもがはをかずま]/.test(s[i - 1]) || /じゃ|お[一-龠]|でい|でみ|でお/.test(s.slice(i - 1, i + 2))) && (!f || v[i] > v[f])) f = i;
       }
-      if (m) { o.push(m); more(a, m); more(m, b); }
+      if (m = m || f) { o.push(m); more(a, m); more(m, b); }
     };
     const e = [0, ...o, n]; for (let k = 1; k < e.length; k++) more(e[k - 1], e[k]);
     return o.sort((a, b) => a - b);
@@ -1346,6 +1348,9 @@ async function doFill() {
   };
   const walk = root => {
     if (root.closest(SKIP)) return;
+    const rt = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), rg = [];   // 「2〜3ヶ月」の数字の幅は、途中で行を変えない
+    while (rt.nextNode()) { const n = rt.currentNode; if (/\d[〜～]\d|\d[%％][ぁ-ん]/.test(n.data) && !n.parentElement.closest(SKIP + ",.rg")) rg.push(n); }
+    rg.forEach(n => { const f = document.createDocumentFragment(); n.data.split(/(\d[\d.,]*[〜～]\d[\d.,]*(?:[%％][ぁ-ん]?)?|\d[\d.,]*[%％][ぁ-ん])/).forEach((x, i) => { if (i % 2) { const e = document.createElement("span"); e.className = "rg"; e.textContent = x; f.append(e); } else if (x) f.append(x); }); n.replaceWith(f); });
     const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), all = []; let run = [], box = null;
     const flush = () => { if (run.length) all.push(run); run = []; };
     while (tw.nextNode()) {
