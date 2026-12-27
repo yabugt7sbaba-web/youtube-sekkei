@@ -88,13 +88,13 @@ section>.bandh:first-child,section>.for.band:first-child{margin-top:24px}
 label,.lab{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-weight:700;font-size:15px;margin:0 0 10px;color:var(--navy)}
 .lab{flex-wrap:nowrap}
 .opt-t{font-size:13px;font-weight:500;color:var(--sub);white-space:nowrap}
-.no,.qn,.gist li::before,.part .pl i{flex:none;display:inline-grid;place-items:end center;width:38px;height:33px;padding:0 0 4px;background:linear-gradient(100deg,var(--c1,#2a6cb0),var(--c2,#1d5594));clip-path:polygon(50% 0,100% 100%,0 100%);color:#fff;font-weight:700;font-size:14px;line-height:1;letter-spacing:0;font-style:normal}
-.qn{width:32px;height:28px;padding-bottom:3px;font-size:13px}
+.no,.qn,.gist li::before,.part .pl i{flex:none;display:inline-grid;place-items:end center;box-sizing:border-box;width:38px;height:33px;padding:0 0 5.2px;background:linear-gradient(100deg,var(--c1,#2a6cb0),var(--c2,#1d5594));clip-path:polygon(50% 0,100% 100%,0 100%);color:#fff;font-weight:700;font-size:14px;line-height:1;letter-spacing:0;font-style:normal}
+.qn{width:32px;height:28px;padding-bottom:3.9px;font-size:13px}
 .get li:nth-child(1) .no,.plan:nth-child(1) .no,.roles li:nth-child(1) .no{--c1:#3a82c2;--c2:#2a6cb0}
 .get li:nth-child(3) .no,.plan:nth-child(3) .no,.roles li:nth-child(3) .no{--c1:#1d5594;--c2:#153f74}
 .plan:nth-child(4) .no,.roles li:nth-child(4) .no{--c1:#184a84;--c2:#12355f}
 .plan:nth-child(n+5) .no,.roles li:nth-child(n+5) .no{--c1:#12355f;--c2:#0c2547}
-.no.mini{width:32px;height:28px;padding-bottom:3px;font-size:13px}
+.no.mini{width:32px;height:28px;padding-bottom:3.9px;font-size:13px}
 textarea,input[type=text],input[type=url]{width:100%;border:1px solid var(--line2);border-radius:0;padding:14px;font:inherit;font-size:16px;line-height:1.7;background:#fff;color:var(--ink);resize:vertical;letter-spacing:.01em}
 textarea::placeholder,input::placeholder{color:#64748f}
 textarea:focus,input:focus{outline:0;border-color:var(--navy2);box-shadow:0 0 0 3px rgba(73,162,222,.32)}
@@ -276,7 +276,7 @@ textarea:focus,input:focus{outline:0;border-color:var(--navy2);box-shadow:0 0 0 
 .stitle{font-size:20px;font-weight:700;color:var(--navy);line-height:1.6;margin:0 0 14px}
 .gist{margin:0 0 16px;padding:14px 16px;background:var(--tint);list-style:none;counter-reset:g;font-size:15px;line-height:1.75}
 .gist li{position:relative;padding-left:40px;margin:11px 0;counter-increment:g}
-.gist li::before{content:counter(g);position:absolute;left:0;top:-1px;width:30px;height:26px;padding-bottom:3px;font-size:12px}
+.gist li::before{content:counter(g);position:absolute;left:0;top:-1px;width:30px;height:26px;padding-bottom:3.7px;font-size:12px}
 details.fold{border-top:1px solid var(--line)}
 details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;font-size:14.5px;font-weight:700;color:var(--navy)}
 details.fold>summary::-webkit-details-marker{display:none}
@@ -904,7 +904,7 @@ function firstHtml() {
         ${f.prepare && f.prepare.length ? crow("用意する物", li(f.prepare), true) : ""}${f.after && f.after.length ? crow("公開したあと", li(f.after), true) : ""}
         ${f.kw ? crow("検索キーワード", f.kw) : ""}</div></details>
       <div class="tabs" role="tablist"><button type="button" class="on" data-t="talk" role="tab" aria-selected="true">台本</button><button type="button" data-t="desc" role="tab" aria-selected="false">概要欄</button></div>
-      <div class="pane" id="p-talk"><p class="legend"><span class="nw"><mark class="you">水色の線</mark>＝御社の言葉</span>${blanks || nm.company || nm.person ? `　<span class="nw"><span class="slot">青い枠</span>＝撮る前に埋める所</span>` : ""}</p>
+      <div class="pane" id="p-talk">${blanks || nm.company || nm.person ? `<p class="legend"><span class="nw"><span class="slot">青い枠</span>＝撮る前に埋める所</span></p>` : ""}
         <div class="sh"><b>冒頭</b><span>最初の40秒</span></div><div class="say">${mark(s.opening)}</div>
         <details class="fold" id="rest" style="margin-top:14px"><summary>続きを読む（全部で約${esc((Math.round(s.chars / 100) * 100).toLocaleString("ja-JP"))}字）</summary><div class="in" style="padding-top:8px">${partsHtml(s)}<div class="part"><div class="sh"><b>締め</b></div><div class="say">${mark(s.ending)}</div></div></div></details>
         ${blanks || nm.company || nm.person ? `<button type="button" class="btn main" id="fill0">${blanks ? `青い枠に答える（${blanks}か所）` : "名乗りを入れる"}</button>` : ""}
@@ -1192,7 +1192,7 @@ function renderScript(s, notice) {
     ${notice ? `<div class="notice${notice.ng ? " ng" : ""}">${esc(notice.text)}</div>` : ""}
     <div class="card main-card"><div class="h2">${ic("script")}タイトル</div><div class="stitle">${mark(s.title)}</div>
       ${s.point ? crow("伝えること", mark(s.point), true) : ""}${s.insight ? crow("見た人の気づき", mark(s.insight), true) : ""}${s.reason ? crow("この順番の理由", mark(s.reason), true) : ""}
-      <p class="legend" style="margin:10px 0 0"><span class="nw"><mark class="you">水色の線</mark>＝御社の言葉（${esc(s.own || 0)}か所）</span>${fillCard ? `　<span class="nw"><span class="slot">青い枠</span>＝撮る前に埋める所</span>` : ""}</p></div>
+      ${fillCard ? `<p class="legend" style="margin:10px 0 0"><span class="nw"><span class="slot">青い枠</span>＝撮る前に埋める所</span></p>` : ""}</div>
     ${fillCard}
     <div class="card"><div class="sh"><b>冒頭</b><span>40秒〜1分</span></div><div class="say">${mark(s.opening)}</div></div>
     <div class="card"><div class="sh"><b>本編</b><span>${(s.parts || []).length}つのパート・全文</span></div>${partsHtml(s)}</div>
